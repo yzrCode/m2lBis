@@ -50,18 +50,6 @@ final class DepotDossier
             $piecesTotal = (int) $dossier['pieces_total'];
             $statut = (string) $dossier['statut'];
             $piecesManquantes = $piecesRecues < $piecesTotal;
-
-            //Le statut validé prime ; sinon on distingue le dossier complet de celui qui manque des pièces.
-            if ($statut === 'valide') {
-                $etat = ['tone' => 'ok', 'label' => 'Validé'];
-            } elseif ($statut === 'en_attente' && $piecesManquantes) {
-                $etat = ['tone' => 'danger', 'label' => 'Pièce manquante'];
-            } elseif ($statut === 'en_attente') {
-                $etat = ['tone' => 'warn', 'label' => 'À valider'];
-            } else {
-                throw new \UnexpectedValueException('Statut du dossier inconnu : ' . $statut);
-            }
-
             return [
                 'id' => (int) $dossier['id'],
                 'name' => trim($dossier['prenom'] . ' ' . $dossier['nom']),
@@ -69,11 +57,59 @@ final class DepotDossier
                 'category' => $dossier['categorie'],
                 'date' => DatesFrancaises::dateCourte(new DateTimeImmutable($dossier['cree_le'])),
                 'pieces' => $piecesRecues . ' sur ' . $piecesTotal,
-                'status' => $etat,
+                'status' => self::etat($statut, $piecesManquantes),
                 //Seuls les dossiers en attente et incomplets peuvent être relancés.
                 'canRelance' => $statut === 'en_attente' && $piecesManquantes,
             ];
         }, $requete->fetchAll());
+    }
+
+    public static function pourUtilisateur(int $utilisateurId): ?array
+    {
+        $requete = (new BaseDeDonnees())->obtenirConnexion()->prepare(
+            'SELECT id_dossiers AS id, prenom_dossiers AS prenom, nom_dossiers AS nom,
+                    email_dossiers AS email, categorie_dossiers AS categorie,
+                    date_naissance_dossiers AS date_naissance, cree_le,
+                    pieces_recues, pieces_total, statut_dossiers AS statut
+             FROM dossiers
+             WHERE id_utilisateurs = :utilisateur_id
+             ORDER BY id_dossiers DESC
+             LIMIT 1'
+        );
+        $requete->execute(['utilisateur_id' => $utilisateurId]);
+        $dossier = $requete->fetch();
+        if ($dossier === false) {
+            return null;
+        }
+
+        $piecesRecues = (int) $dossier['pieces_recues'];
+        $piecesTotal = (int) $dossier['pieces_total'];
+        return [
+            'name' => trim($dossier['prenom'] . ' ' . $dossier['nom']),
+            'email' => $dossier['email'],
+            'category' => $dossier['categorie'],
+            'birthdate' => $dossier['date_naissance'],
+            'created' => DatesFrancaises::dateCourte(new DateTimeImmutable($dossier['cree_le'])),
+            'received' => $piecesRecues,
+            'total' => $piecesTotal,
+            'missing' => max(0, $piecesTotal - $piecesRecues),
+            'status' => self::etat((string) $dossier['statut'], $piecesRecues < $piecesTotal),
+        ];
+    }
+
+    private static function etat(string $statut, bool $piecesManquantes): array
+    {
+        if ($statut === 'valide') {
+            return ['tone' => 'ok', 'label' => 'Validé'];
+        }
+        if ($statut === 'en_attente' && $piecesManquantes) {
+            return ['tone' => 'danger', 'label' => 'Pièce manquante'];
+        }
+        if ($statut === 'en_attente') {
+            return ['tone' => 'warn', 'label' => 'À valider'];
+        }
+
+        throw new \UnexpectedValueException('Statut du dossier inconnu : ' . $statut);
     }
 
     //Enregistre une relance pour un dossier incomplet sans envoyer de courriel.

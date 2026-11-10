@@ -21,25 +21,12 @@ final class ControleurCotisation
     public static function lister(): void
     {
         $membre = Authentification::exigerConnexion();
-        $saisons = DepotCotisation::saisons();
-        $saison = self::saisonSelectionnee($saisons);
-        if ($membre['role'] === 'licencie') {
-            Vue::afficher('cotisations/mon-espace', PreparationEspaceMembre::preparer(
-                $membre,
-                '/cotisations',
-                'Ma cotisation'
-            ) + [
-                'saison' => $saison,
-                'cotisation' => $saison === null
-                    ? null
-                    : DepotCotisation::pourLicencie((int) $membre['id'], (int) $saison['id']),
-            ], 'app');
-            return;
-        }
         if (!self::aAcces($membre)) {
             return;
         }
 
+        $saisons = DepotCotisation::saisons();
+        $saison = self::saisonSelectionnee($saisons);
         $filtres = self::filtres();
         $cotisations = $saison === null ? [] : DepotCotisation::lister((int) $saison['id'], $filtres);
 

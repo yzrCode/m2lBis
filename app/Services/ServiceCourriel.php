@@ -41,7 +41,7 @@ final class ServiceCourriel
         $courriel->setFrom($configuration['from'], $configuration['name']);
         $courriel->addAddress($licencie['email'], $licencie['prenom'] . ' ' . $licencie['nom']);
         $courriel->isHTML(true);
-        $courriel->Subject = 'Votre compte licencié M2L Football Club';
+        $courriel->Subject = 'Votre compte licencié ASNL';
 
         //Les valeurs dynamiques sont échappées avant d'être insérées dans le contenu HTML.
         $prenom = htmlspecialchars($licencie['prenom'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -50,14 +50,14 @@ final class ServiceCourriel
         $lienConnexion = htmlspecialchars($configuration['app_url'] . '/connexion', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         //Le message HTML est destiné aux logiciels de messagerie qui affichent la mise en forme.
         $courriel->Body = "<p>Bonjour {$prenom},</p>"
-            . '<p>Votre compte licencié M2L Football Club a été créé.</p>'
+            . '<p>Votre compte licencié ASNL a été créé.</p>'
             . "<p>Adresse de connexion : <strong>{$email}</strong><br>"
             . "Mot de passe provisoire : <strong>{$motDePasseEchappe}</strong></p>"
             . '<p>Connexion : <a href="' . $lienConnexion . '">' . $lienConnexion . '</a></p>'
             . '<p>Vous devrez choisir un nouveau mot de passe lors de votre première connexion.</p>';
         //La version texte permet de lire le même message dans les logiciels sans affichage HTML.
         $courriel->AltBody = "Bonjour {$licencie['prenom']},\n\n"
-            . "Votre compte licencié M2L Football Club a été créé.\n"
+            . "Votre compte licencié ASNL a été créé.\n"
             . "Adresse de connexion : {$licencie['email']}\n"
             . "Mot de passe provisoire : {$motDePasse}\n\n"
             . "Connexion : {$configuration['app_url']}/connexion\n\n"
@@ -101,7 +101,7 @@ final class ServiceCourriel
             'password' => (string) ($_ENV['SMTP_PASSWORD'] ?? ''),
             'encryption' => strtolower(trim((string) ($_ENV['SMTP_ENCRYPTION'] ?? 'tls'))),
             'from' => trim((string) ($_ENV['SMTP_FROM_ADDRESS'] ?? '')),
-            'name' => trim((string) ($_ENV['SMTP_FROM_NAME'] ?? 'M2L Football Club')),
+            'name' => trim((string) ($_ENV['SMTP_FROM_NAME'] ?? 'ASNL')),
             'app_url' => $urlApplication,
         ];
 

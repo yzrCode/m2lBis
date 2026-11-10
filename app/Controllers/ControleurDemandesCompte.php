@@ -19,7 +19,6 @@ final class ControleurDemandesCompte
         'educateur',
         'secretaire',
         'tresorier',
-        'service_civique',
         'arbitre',
         'resp_evenementiel',
         'resp_achats',

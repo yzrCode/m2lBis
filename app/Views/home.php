@@ -29,7 +29,9 @@ $afficherResultat = static function (array $resultat) use ($libellesResultats): 
   </article>
 <?php };
 
-$abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}]/u', '', $next['opponent']), 0, 3));
+$abreviationAdversaire = $next === null
+    ? ''
+    : mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}]/u', '', $next['opponent']), 0, 3));
 ?>
 
 <!-- ============================ Hero ============================ -->
@@ -37,23 +39,24 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
   <svg class="hero-site__pitch" viewBox="0 0 640 420" aria-hidden="true"><use href="#pitch"/></svg>
   <div class="wrap hero-site__grid">
     <div class="hero-site__text">
-      <p class="hero-chip"><?= echapperHtml($season['label']) ?></p>
-      <h1 id="hero-title"><?= (int) $stats[0]['value'] ?> licenciés.<br>Une seule couleur.</h1>
-      <p class="hero-site__lead">Résultats, classements et calendriers de toutes nos équipes, actualités du club et inscriptions pour la saison qui commence.</p>
+      <p class="hero-chip"><?= echapperHtml($season['label']) ?> · Depuis <?= (int) $club['founded'] ?></p>
+      <h1 id="hero-title">Rouge et blanc.<br>Fierté nancéienne.</h1>
+      <p class="hero-site__lead">Toute l’actualité, les résultats et les rendez-vous de l’AS Nancy Lorraine, au rythme de celles et ceux qui font le club.</p>
       <div class="hero-site__cta">
-        <a class="btn btn--light" href="#inscriptions">S'inscrire pour la saison</a>
+        <a class="btn btn--light" href="#inscriptions">Rejoindre le club</a>
         <a class="btn btn--line" href="#resultats">Voir les résultats</a>
       </div>
     </div>
 
+    <?php if ($next !== null): ?>
     <article class="matchcard" aria-labelledby="next-title">
       <header class="matchcard__head">
-        <h2 id="next-title">Prochain match de l'équipe fanion</h2>
+        <h2 id="next-title">Prochain rendez-vous</h2>
         <span class="hero-chip hero-chip--dark"><?= echapperHtml($next['competition']) ?></span>
       </header>
       <div class="matchcard__fixture">
         <?php
-        $equipeALaMaison = '<div class="mc-team"><svg class="mc-crest" viewBox="0 0 40 46" aria-hidden="true"><use href="#crest-m2l"/></svg><p>M2L ' . echapperHtml($next['team']) . '</p></div>';
+        $equipeALaMaison = '<div class="mc-team"><img class="mc-crest mc-crest--home" src="/images/ecusson.png" alt=""><p>ASNL ' . echapperHtml($next['team']) . '</p></div>';
         $equipeAdverse = '<div class="mc-team"><span class="mc-crest mc-crest--away" aria-hidden="true">' . echapperHtml($abreviationAdversaire) . '</span><p>' . echapperHtml($next['opponent']) . '</p></div>';
         echo $next['home'] ? $equipeALaMaison . '<span class="mc-vs" aria-hidden="true">VS</span>' . $equipeAdverse : $equipeAdverse . '<span class="mc-vs" aria-hidden="true">VS</span>' . $equipeALaMaison;
         ?>
@@ -64,6 +67,14 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
         <?php foreach (['jours', 'heures', 'min', 'sec'] as $u): ?><div class="cd"><strong data-cd="<?= echapperHtml($u) ?>">00</strong><span><?= echapperHtml($u) ?></span></div><?php endforeach; ?>
       </div>
     </article>
+    <?php else: ?>
+      <aside class="matchcard matchcard--empty">
+        <span class="hero-chip hero-chip--dark">ASNL · <?= echapperHtml($season['label']) ?></span>
+        <h2>Aucun match programmé pour le moment</h2>
+        <p>Le prochain rendez-vous apparaîtra ici dès qu’il sera saisi par le club.</p>
+        <a class="btn btn--light" href="#calendriers">Voir les équipes</a>
+      </aside>
+    <?php endif; ?>
   </div>
 </section>
 
@@ -79,11 +90,15 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
 <section class="section" id="resultats" aria-labelledby="t-resultats">
   <div class="wrap">
     <header class="section__head">
-      <div><h2 id="t-resultats">Résultats</h2><p>Les derniers matchs de nos équipes, de la plus récente à la plus ancienne.</p></div>
+      <div><h2 id="t-resultats">Résultats</h2><p>Les derniers scores enregistrés par le club, du plus récent au plus ancien.</p></div>
       <?php $afficherOnglets('res', 'Filtrer par équipe', array_merge([['all', 'Toutes']], array_map(static fn ($t) => [$t['id'], $t['name']], $equipesAvecResultats))); ?>
     </header>
     <div class="results" role="tabpanel" id="res-panel-all" aria-labelledby="res-tab-all">
-      <?php foreach (array_slice($results, 0, 6) as $resultat) { $afficherResultat($resultat); } ?>
+      <?php if ($results === []): ?>
+        <p class="empty-state">Les résultats de la saison seront affichés ici dès leur saisie.</p>
+      <?php else: ?>
+        <?php foreach (array_slice($results, 0, 6) as $resultat) { $afficherResultat($resultat); } ?>
+      <?php endif; ?>
     </div>
     <?php foreach ($equipesAvecResultats as $t): ?>
       <div class="results" role="tabpanel" id="res-panel-<?= echapperHtml($t['id']) ?>" aria-labelledby="res-tab-<?= echapperHtml($t['id']) ?>" hidden>
@@ -97,33 +112,34 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
 <section class="section section--alt" id="classements" aria-labelledby="t-classements">
   <div class="wrap">
     <header class="section__head">
-      <div><h2 id="t-classements">Classements</h2><p>Après trois journées. Le M2L apparaît en rouge dans chaque groupe.</p></div>
-      <?php $afficherOnglets('std', 'Choisir un championnat', array_map(static fn ($t) => [$t['id'], $t['label']], $standings)); ?>
+      <div><h2 id="t-classements">Bilan de nos équipes</h2><p>Les performances calculées à partir des scores enregistrés cette saison.</p></div>
+      <?php $afficherOnglets('std', 'Bilan de saison', array_map(static fn ($t) => [$t['id'], $t['label']], $standings)); ?>
     </header>
     <?php foreach ($standings as $i => $t): ?>
       <div role="tabpanel" id="std-panel-<?= echapperHtml($t['id']) ?>" aria-labelledby="std-tab-<?= echapperHtml($t['id']) ?>"<?= $i ? ' hidden' : '' ?>>
         <p class="std-comp"><?= echapperHtml($t['competition']) ?></p>
         <div class="table-scroll">
           <table class="std">
-            <caption class="sr-only">Classement <?= echapperHtml($t['label']) ?>, <?= echapperHtml($t['competition']) ?></caption>
+            <caption class="sr-only">Bilan des équipes, <?= echapperHtml($t['competition']) ?></caption>
             <thead><tr>
-              <th scope="col">Rang</th><th scope="col">Équipe</th>
-              <th scope="col"><abbr title="Matchs joués">J</abbr></th><th scope="col"><abbr title="Victoires">G</abbr></th>
+              <th scope="col">Équipe</th><th scope="col"><abbr title="Matchs joués">J</abbr></th><th scope="col"><abbr title="Victoires">G</abbr></th>
               <th scope="col"><abbr title="Nuls">N</abbr></th><th scope="col"><abbr title="Défaites">P</abbr></th>
-              <th scope="col"><abbr title="Différence de buts">Diff</abbr></th><th scope="col"><abbr title="Points">Pts</abbr></th>
-              <th scope="col">Forme</th>
+              <th scope="col"><abbr title="Buts pour">BP</abbr></th><th scope="col"><abbr title="Buts contre">BC</abbr></th>
+              <th scope="col"><abbr title="Différence de buts">Diff</abbr></th><th scope="col"><abbr title="Points : trois par victoire et un par nul">Pts</abbr></th>
             </tr></thead>
             <tbody>
               <?php foreach ($t['rows'] as $row): ?>
-                <tr<?= $row['us'] ? ' class="is-us"' : '' ?>>
-                  <td class="std__rank"><?= (int) $row['rank'] ?></td>
+                <tr>
                   <th scope="row"><?= echapperHtml($row['name']) ?></th>
                   <td><?= (int) $row['j'] ?></td><td><?= (int) $row['g'] ?></td><td><?= (int) $row['n'] ?></td><td><?= (int) $row['p'] ?></td>
+                  <td><?= (int) $row['bp'] ?></td><td><?= (int) $row['bc'] ?></td>
                   <td><?= $row['diff'] > 0 ? '+' : '' ?><?= (int) $row['diff'] ?></td>
                   <td class="std__pts"><?= (int) $row['pts'] ?></td>
-                  <td><span class="form"><?php foreach ($row['form'] as $f): ?><i class="fdot fdot--<?= echapperHtml($f) ?>"><span class="sr-only"><?= echapperHtml($libellesResultats[$f][0]) ?></span></i><?php endforeach; ?></span></td>
                 </tr>
               <?php endforeach; ?>
+              <?php if ($t['rows'] === []): ?>
+                <tr><td colspan="9">Aucun score enregistré pour les équipes de cette saison.</td></tr>
+              <?php endif; ?>
             </tbody>
           </table>
         </div>
@@ -146,6 +162,9 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
           <a class="btn btn--ghost btn--sm" href="/calendrier.ics?equipe=<?= echapperHtml($t['id']) ?>"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-calendar"/></svg>Ajouter à mon agenda</a>
         </div>
         <ol class="fixtures">
+          <?php if ($calendars[$t['id']] === []): ?>
+            <li class="empty-state">Aucun match à venir n’a encore été ajouté pour cette équipe.</li>
+          <?php endif; ?>
           <?php foreach ($calendars[$t['id']] as $m): [$libelleTerrain, $couleurTerrain] = $libellesTerrains[$m['site']]; ?>
             <li class="fx">
               <div class="fx__date"><span><?= echapperHtml($m['weekday']) ?></span><strong><?= echapperHtml($m['day']) ?></strong><span><?= echapperHtml($m['month']) ?></span></div>
@@ -163,13 +182,13 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
 </section>
 
 <!-- ============================ Actualités ============================ -->
-<section class="section section--alt" id="actualites" aria-labelledby="t-actualites">
+<section class="section section--alt section--news" id="actualites" aria-labelledby="t-actualites">
   <div class="wrap">
     <header class="section__head"><div><h2 id="t-actualites">Actualités</h2><p>La vie du club, semaine après semaine.</p></div></header>
     <div class="news">
       <?php $tones = ['red', 'wine', 'ink', 'soft']; foreach ($news as $i => $n): ?>
         <article class="news-card<?= $i === 0 ? ' news-card--feat' : '' ?>">
-          <div class="art art--<?= echapperHtml($tones[$i % 4]) ?>" aria-hidden="true">
+          <div class="art art--<?= echapperHtml($tones[$i % 4]) ?><?= $i === 0 ? ' art--supporters' : '' ?>" aria-hidden="true">
             <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice"><use href="#pitch"/></svg><span><?= echapperHtml($n['tag']) ?></span>
           </div>
           <div class="news-card__body">
@@ -179,6 +198,7 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
           </div>
         </article>
       <?php endforeach; ?>
+      <?php if ($news === []): ?><p class="empty-state">Les actualités seront publiées ici par l’équipe du club.</p><?php endif; ?>
     </div>
   </div>
 </section>
@@ -199,6 +219,7 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
           </div>
         </li>
       <?php endforeach; ?>
+      <?php if ($events === []): ?><li class="empty-state">Aucun événement à venir n’est publié pour le moment.</li><?php endif; ?>
     </ul>
   </div>
 </section>
@@ -209,20 +230,26 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
   <div class="wrap reg">
     <div class="reg__info">
       <h2 id="t-inscriptions">Rejoignez le club</h2>
-      <p class="reg__lead">Les inscriptions pour la <?= echapperHtml(mb_strtolower($season['label'])) ?> sont ouvertes jusqu'au <?= echapperHtml($registration['deadline']) ?>.</p>
-
-      <ol class="steps">
-        <?php foreach ($registration['steps'] as $i => $s): ?>
-          <li><span class="steps__n" aria-hidden="true"><?= $i + 1 ?></span><div><h3><?= echapperHtml($s['title']) ?></h3><p><?= echapperHtml($s['text']) ?></p></div></li>
-        <?php endforeach; ?>
-      </ol>
+      <p class="reg__lead">
+        <?php if (!$registration['open']): ?>
+          Les inscriptions sont fermées pour le moment.
+        <?php elseif ($registration['prices'] === []): ?>
+          Les informations d’inscription pour la <?= echapperHtml(mb_strtolower($season['label'])) ?> seront publiées prochainement.
+        <?php elseif ($registration['deadline'] !== null): ?>
+          Les inscriptions pour la <?= echapperHtml(mb_strtolower($season['label'])) ?> sont ouvertes jusqu’au <?= echapperHtml($registration['deadline']) ?>.
+        <?php else: ?>
+          Les inscriptions pour la <?= echapperHtml(mb_strtolower($season['label'])) ?> sont ouvertes.
+        <?php endif; ?>
+      </p>
+      <p class="reg__lead">Choisissez une catégorie, envoyez vos coordonnées et le secrétariat vous recontactera.</p>
 
       <h3 class="reg__sub">Cotisation annuelle</h3>
       <dl class="prices">
         <?php foreach ($registration['prices'] as $p): ?>
-          <div><dt><?= echapperHtml($p['cat']) ?><small><?= echapperHtml($p['ages']) ?></small></dt><dd><?= echapperHtml(formaterMontant($p['price'])) ?></dd></div>
+          <div><dt><?= echapperHtml($p['cat']) ?><?php if ($p['ages'] !== null): ?><small><?= echapperHtml($p['ages']) ?></small><?php endif; ?></dt><dd><?= echapperHtml(formaterMontant((float) $p['price'])) ?></dd></div>
         <?php endforeach; ?>
       </dl>
+      <?php if ($registration['prices'] === []): ?><p class="registration-empty">Les catégories et tarifs seront affichés dès leur publication par le secrétariat.</p><?php endif; ?>
     </div>
 
     <div class="reg__form card-white">
@@ -231,6 +258,9 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
       <?php if (!empty($flash)): ?>
         <p class="notice notice--<?= echapperHtml($flash['type'] === 'error' ? 'error' : 'ok') ?>" role="status"><?= echapperHtml($flash['message']) ?></p>
       <?php endif; ?>
+      <?php if (!$registration['open'] || $registration['prices'] === []): ?>
+        <p class="notice notice--error" role="status"><?= !$registration['open'] ? 'Les inscriptions en ligne sont fermées.' : 'Le secrétariat n’a pas encore publié les tarifs de cette saison.' ?></p>
+      <?php else: ?>
       <form method="post" action="/inscription" novalidate>
         <?= champCsrf() ?>
         <div class="form-grid">
@@ -242,7 +272,7 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
           <select name="categorie" required>
             <option value="">Choisir…</option>
             <?php foreach ($registration['prices'] as $p): ?>
-              <option value="<?= echapperHtml($p['cat']) ?>"<?= ($old['categorie'] ?? '') === $p['cat'] ? ' selected' : '' ?>><?= echapperHtml($p['cat']) ?>, <?= echapperHtml($p['ages']) ?></option>
+              <option value="<?= (int) $p['category_id'] ?>"<?= (string) ($old['categorie'] ?? '') === (string) $p['category_id'] ? ' selected' : '' ?>><?= echapperHtml($p['cat']) ?><?= $p['ages'] === null ? '' : ', ' . echapperHtml($p['ages']) ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -250,6 +280,7 @@ $abreviationAdversaire = mb_strtoupper(mb_substr((string) preg_replace('/[^\p{L}
         <div class="hp" aria-hidden="true"><label>Ne pas remplir<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn btn--primary btn--block" type="submit">Envoyer ma demande</button>
       </form>
+      <?php endif; ?>
     </div>
   </div>
 </section>

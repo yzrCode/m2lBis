@@ -1,15 +1,5 @@
-<?php //Sprite SVG partagé : icônes, écusson, terrain et visuels boutique ?>
+<?php //Sprite SVG partagé : icônes et terrain ?>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="crest-m2l" viewBox="0 0 40 46">
-    <path d="M20 1.5 3 7.5v14.8C3 34.6 10.4 42.4 20 45c9.6-2.6 17-10.4 17-22.7V7.5L20 1.5Z" fill="#fff"/>
-    <path d="M3 30.5h34" stroke="#B91C1C" stroke-width="2.5"/>
-    <text x="20" y="25" text-anchor="middle" font-family="Archivo, Arial Narrow, sans-serif" font-stretch="70%" font-weight="800" font-size="17" fill="#B91C1C" stroke="none">M2L</text>
-  </symbol>
-  <symbol id="crest-m2l-red" viewBox="0 0 40 46">
-    <path d="M20 1.5 3 7.5v14.8C3 34.6 10.4 42.4 20 45c9.6-2.6 17-10.4 17-22.7V7.5L20 1.5Z" fill="#B91C1C"/>
-    <path d="M3 30.5h34" stroke="#fff" stroke-width="2.5"/>
-    <text x="20" y="25" text-anchor="middle" font-family="Archivo, Arial Narrow, sans-serif" font-stretch="70%" font-weight="800" font-size="17" fill="#fff" stroke="none">M2L</text>
-  </symbol>
   <symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>

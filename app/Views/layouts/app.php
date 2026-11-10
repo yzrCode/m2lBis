@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= echapperHtml($pageTitle) ?> · <?= echapperHtml($roleLabel) ?> · M2L Football Club</title>
+<title><?= echapperHtml($pageTitle) ?> · <?= echapperHtml($roleLabel) ?> · ASNL</title>
 <meta name="robots" content="noindex">
 <meta name="csrf-token" content="<?= echapperHtml(\App\Core\ProtectionCsrf::jeton()) ?>">
 <script src="<?= echapperHtml(urlRessource('js/theme.js')) ?>"></script>
@@ -29,10 +29,10 @@
   <!-- ============ Navigation globale (rendue côté serveur selon le rôle) ============ -->
   <aside class="sidebar" id="sidebar" aria-label="Menu principal">
     <div class="brand">
-      <svg class="brand__logo" viewBox="0 0 40 46" aria-hidden="true"><use href="#crest-m2l"/></svg>
+      <img class="brand__logo" src="/images/ecusson.png" alt="">
       <div>
-        <div class="brand__name">M2L</div>
-        <div class="brand__sub">Football Club</div>
+        <div class="brand__name">ASNL</div>
+        <div class="brand__sub">AS Nancy Lorraine</div>
       </div>
       <button class="sidebar__close" type="button" data-nav-close aria-label="Fermer le menu">
         <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
@@ -82,7 +82,7 @@
       <button class="icon-btn topbar__burger" type="button" data-nav-open aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
         <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
-      <span class="topbar__brand">M2L</span>
+      <span class="topbar__brand">ASNL</span>
       <button class="search" type="button" data-palette-open aria-label="Rechercher">
         <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
         <span>Rechercher une page ou une action</span>

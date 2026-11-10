@@ -1,4 +1,4 @@
-# M2L Football Club : site visiteur + espace membre
+# AS Nancy Lorraine : site public + espace membre
 
 PHP 8.1+ (extensions `mbstring`, `zip` et `gd`) et Composer sont requis.
 
@@ -12,8 +12,8 @@ Puis ouvrir http://localhost:8000 (site visiteur) ou http://localhost:8000/conne
 
 | Zone | Contenu |
 |---|---|
-| **Site visiteur** `/` | Résultats, classements, calendriers par équipe (+ export `.ics`), actualités, événements, inscriptions (infos, tarifs, pré-inscription en ligne) et boutique. Rendu côté serveur. |
-| **Espace membre** `/tableau-de-bord` | Un tableau de bord propre à chacun des 11 rôles : licencié/parent, éducateur, secrétaire, président, trésorier, service civique, arbitre, responsable événementiel, achats, organisation des tournois, école de foot. |
+| **Site public** `/` | Résultats, bilans des équipes, calendriers par équipe (+ export `.ics`), actualités, événements et inscriptions. Les informations sont lues dans MySQL. |
+| **Espace membre** `/tableau-de-bord` | Un tableau de bord propre à chacun des 10 rôles : licencié/parent, éducateur, secrétaire, président, trésorier, arbitre, responsable événementiel, achats, organisation des tournois, école de foot. |
 
 ## Connexion à MySQL et comptes membres
 
@@ -43,15 +43,10 @@ L’import du secrétariat accepte un fichier CSV (séparateur virgule ou point-
 `email_licencie` et `email_responsable`. L’adresse du licencié doit être unique : elle sert à se
 connecter. Le responsable reçoit les notifications de dossier.
 
-Avant d’utiliser cette version de l’application, exécutez une fois le script
-`database/migrations/20261019_import_comptes_licencies.sql` sur la base `m2l_football` (par exemple
-depuis phpMyAdmin, onglet SQL). Faites une sauvegarde de la base avant toute migration. Cette
-migration lie chaque dossier à son compte, ajoute sa date de naissance et ajoute à `utilisateurs`
-un indicateur qui impose le changement du mot de passe provisoire à la première connexion.
-Pour activer le suivi des certificats, exécutez également une fois
-`database/migrations/20261020_suivi_certificats.sql`. Faites une sauvegarde de la base avant les
-migrations. Pour enregistrer les notifications lues par compte, exécutez aussi une fois
-`database/migrations/20261020_notifications_lues.sql`.
+Les migrations de schéma sont conservées dans `database/migrations.php` et leur historique dans la
+table `schema_migrations`. Depuis la racine du projet, exécutez `php bin/migrate.php` après avoir
+sauvegardé la base. Le lanceur applique uniquement les migrations manquantes et peut être relancé
+sans recréer les données existantes.
 
 Les accès sont envoyés par SMTP. Copiez `.env.example` vers `.env` à la racine du projet, puis
 remplacez les valeurs d’exemple par la configuration SMTP réelle du club et l’URL de l’application.
@@ -72,15 +67,16 @@ Le JSON embarqué dans `#dashboard-data` ne contient **que** les données du rô
 ```
 public/index.php          front controller + routes + en-têtes de sécurité
 app/Core/                 Routeur, Vue, Authentification, ProtectionCsrf, SessionUtilisateur, RegistreRoles, PreparationEspaceMembre, DatesFrancaises
-app/Config/roles.php      les 11 rôles : libellé, action principale, menu
+app/Config/roles.php      les 10 rôles : libellé, action principale, menu
 app/Config/BaseDeDonnees.php connexion PDO à MySQL
 app/Controllers/          contrôleurs de l'accueil, connexion, calendrier, tableau de bord, import et inscriptions
 app/Models/               dépôts Club, TableauBord, Utilisateurs, DemandesCompte et Import
 app/Services/             envoi des accès temporaires par SMTP
 app/Views/                layouts (site, app, plain), home, dashboard, auth, import, errors
-database/fixtures/        données publiques de démonstration du club (JSON)
+database/migrations.php  registre PHP des migrations MySQL
 public/assets/            css (base, site, dashboard) et js (site, dashboard, theme)
-storage/                  journaux d'actions et pré-inscriptions (non versionné)
+public/images/            photos du stade, des supporters et de l'effectif
+storage/                  journaux d'actions (non versionné)
 ```
 
 ### Parcours d'une requête
@@ -109,20 +105,22 @@ enregistrées ou les scripts du navigateur.
 
 ### Données en base
 `DepotUtilisateurs` interroge la table MySQL existante `utilisateurs` avec une requête préparée.
-Les dossiers affichés au secrétariat et leurs indicateurs du tableau de bord sont chargés depuis
-la table MySQL `dossiers`. Les indicateurs, panneaux et agendas du tableau de bord proviennent des
-données disponibles en MySQL. Les matchs sont filtrés par équipe pour les licenciés et les éducateurs.
-Les pages Calendrier listent les matchs et événements en base selon le rôle connecté. Les états
-lu/non lu des notifications sont enregistrés par compte dans `notifications_lues`. Les fonctions
-qui n'ont pas encore de table métier (par exemple le suivi des heures de service civique ou les
-inscriptions de tournoi) sont signalées comme indisponibles et ne sont pas simulées avec des exemples.
-Les cotisations sont suivies manuellement par saison : la secrétaire ou le
-trésorier peut créer une saison, modifier le montant et noter « à payer », « payée » ou « en retard ».
-Le licencié connecté voit uniquement le statut de sa propre cotisation. La page Certificats suit les
-états « manquant », « reçu » et « à renouveler » sans stocker de document médical. Ces deux pages et
-les compteurs correspondants du tableau de bord utilisent les données MySQL. Les fonctions sans table
-métier dédiée ne sont pas présentées comme si elles existaient : le tableau de bord affiche uniquement
-les données disponibles, par exemple les événements et matchs effectivement saisis.
+Les dossiers affichés au secrétariat et « Mon dossier » du licencié/parent utilisent la relation
+`dossiers.id_utilisateurs`. Les pièces restent suivies par nombre et par état ; les fichiers ne sont
+pas stockés. Les éducateurs enregistrent buts, passes décisives, notes et commentaires par match ;
+les présences déjà saisies sont relues depuis les feuilles de match.
+
+Les responsables disposent de gestion en base pour les événements, actualités, tarifs et demandes
+d’inscription, la configuration du club, les bénévoles, partenaires et budgets, les fournisseurs,
+demandes d’achat, commandes et stocks, les tournois, inscriptions d’équipes, terrains et planning,
+ainsi que les groupes, animateurs, plateaux et présences de l’école de foot. L’accueil public lit
+ces contenus directement depuis MySQL ; les demandes de pré-inscription sont enregistrées dans la
+même base.
+
+Les cotisations restent gérées par la secrétaire et le trésorier ; elles ne sont plus accessibles
+aux licenciés/parents. Les notes de frais ne sont pas accessibles à ce rôle non plus. Les pages
+Calendrier et tableaux de bord s’appuient sur les données MySQL et les droits du rôle connecté.
+Les états lu/non lu des notifications sont enregistrés par compte dans `notifications_lues`.
 
 ### Ajouter un rôle
 1. Une entrée dans `app/Config/roles.php` (libellé, menu, action principale).

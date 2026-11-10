@@ -1,4 +1,4 @@
-//M2L · Tableau de bord
+//ASNL · Tableau de bord
 //Le menu, le profil et l'en-tête sont rendus côté serveur (PHP, session du membre).
 //Ce script dessine le tableau de bord à partir des données préparées pour le rôle connecté.
 (() => {
@@ -47,7 +47,7 @@
   const PITCH = `<svg class="hero__pitch" viewBox="0 0 640 420" aria-hidden="true"><use href="#pitch"/></svg>`;
 
   const crest = t => t.us
-    ? `<svg class="crest" viewBox="0 0 40 46" aria-hidden="true"><use href="#crest-m2l"/></svg>`
+    ? `<img class="crest" src="/images/ecusson.png" alt="">`
     : `<span class="crest crest--away" aria-hidden="true">${esc(t.short)}</span>`;
 
   const responsesBar = r => `

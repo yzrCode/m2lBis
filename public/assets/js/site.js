@@ -1,4 +1,4 @@
-//M2L · Site public : onglets accessibles, menu mobile, thème, compte à rebours, repère de section
+//ASNL · Site public : onglets accessibles, menu mobile, thème, compte à rebours, repère de section
 (() => {
   'use strict';
   const $  = (s, r = document) => r.querySelector(s);

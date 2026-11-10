@@ -70,6 +70,9 @@ final class DepotDemandesCompte
                 $connexion->rollBack();
                 return false;
             }
+            if (!\App\Core\RegistreRoles::existe((string) $demande['role'])) {
+                throw new \DomainException('Le rôle demandé n’est plus disponible. Refusez cette demande et créez-en une nouvelle si besoin.');
+            }
 
             $requete = $connexion->prepare('SELECT 1 FROM utilisateurs WHERE email = :email LIMIT 1');
             $requete->execute(['email' => $demande['email']]);

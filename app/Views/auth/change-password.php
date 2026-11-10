@@ -1,7 +1,7 @@
 <main class="login" id="contenu">
   <section class="login__art" aria-hidden="true">
     <svg class="login__pitch" viewBox="0 0 640 420"><use href="#pitch"/></svg>
-    <a class="login__brand" href="/"><svg class="login__crest" viewBox="0 0 40 46"><use href="#crest-m2l"/></svg><span>M2L</span></a>
+    <a class="login__brand" href="/"><img class="login__crest" src="/images/ecusson.png" alt=""><span>ASNL</span></a>
     <p class="login__claim">Votre première connexion commence ici.</p>
   </section>
 

@@ -49,7 +49,7 @@ final class DepotTableauBord
     private static function indicateurs(string $role, ?int $utilisateurId, array $agenda): array
     {
         $licencies = DepotLicencie::compterActifs();
-        $saison = in_array($role, ['tresorier', 'licencie'], true)
+        $saison = $role === 'tresorier'
             ? DepotCotisation::saisonCourante()
             : null;
         $cotisations = in_array($role, ['secretaire', 'tresorier'], true)
@@ -126,86 +126,84 @@ final class DepotTableauBord
                 ];
 
             case 'licencie':
-                return self::indicateursLicencie($utilisateurId, $agenda, $saison);
+                return self::indicateursLicencie($utilisateurId, $agenda);
 
             case 'resp_evenementiel':
                 $evenements = self::compter('SELECT COUNT(*) FROM evenements');
                 return [
                     self::kpi('Événements à venir', $evenementsAVenir, 'Événements enregistrés à venir', 'calendar'),
                     self::kpi('Événements enregistrés', $evenements, 'Total dans la base', 'star'),
-                    self::kpi('Prochaines échéances', count($agenda), 'Événements et matchs du club', 'calendar'),
-                    self::kpi('Licenciés actifs', $licencies, 'Comptes actifs du club', 'users'),
+                    self::kpi('Bénévoles affectés', self::compter('SELECT COUNT(*) FROM evenements_benevoles'), 'Affectations aux événements', 'users'),
+                    self::kpi('Partenaires mobilisés', self::compter('SELECT COUNT(*) FROM evenements_partenaires'), 'Partenariats événementiels enregistrés', 'trophy'),
                 ];
 
             case 'resp_achats':
-                $montantCommandes = (float) self::valeur('SELECT COALESCE(SUM(montant_ttc), 0) FROM achats_fournisseurs');
-                $fournisseurs = self::compter('SELECT COUNT(DISTINCT fournisseur) FROM achats_fournisseurs');
                 return [
                     self::kpi('Commandes enregistrées', $commandes, 'Lignes présentes dans les achats', 'cart'),
-                    self::kpi('Montant des commandes', self::montant($montantCommandes), 'Total TTC enregistré', 'euro'),
-                    self::kpi('Fournisseurs utilisés', $fournisseurs, 'Fournisseurs présents dans les achats', 'users'),
-                    self::kpi('Échéances à venir', count($agenda), 'Matchs et événements du club', 'calendar'),
+                    self::kpi('Fournisseurs', self::compter('SELECT COUNT(*) FROM fournisseurs'), 'Fournisseurs référencés', 'users'),
+                    self::kpi('Demandes en attente', self::compter("SELECT COUNT(*) FROM demandes_achats WHERE statut = 'en_attente'"), 'Demandes internes à examiner', 'clipboard', 'warn'),
+                    self::kpi('Articles en stock', self::compter('SELECT COUNT(*) FROM stocks'), 'Références suivies', 'package'),
                 ];
 
             case 'resp_tournois':
                 return [
-                    self::kpi('Matchs à venir', $matchsAVenir, 'Matchs réellement planifiés', 'trophy'),
-                    self::kpi('Événements à venir', $evenementsAVenir, 'Événements réellement planifiés', 'calendar'),
-                    self::kpi('Équipes du club', $equipes, 'Équipes enregistrées', 'users'),
-                    self::kpi('Échéances à venir', count($agenda), 'Calendrier du club', 'calendar'),
+                    self::kpi('Tournois actifs', self::compter("SELECT COUNT(*) FROM tournois WHERE statut IN ('preparation', 'ouvert')"), 'Tournois à organiser', 'trophy'),
+                    self::kpi('Équipes inscrites', self::compter('SELECT COUNT(*) FROM tournoi_equipes'), 'Inscriptions enregistrées', 'users'),
+                    self::kpi('Rencontres planifiées', self::compter('SELECT COUNT(*) FROM planning_tournois WHERE date_heure_debut >= NOW()'), 'Créneaux futurs', 'calendar'),
+                    self::kpi('Terrains référencés', self::compter('SELECT COUNT(*) FROM terrains_tournoi'), 'Terrains disponibles', 'pin'),
                 ];
 
             case 'resp_ecole_foot':
-                $effectifEcole = self::compter(
-                    "SELECT COUNT(DISTINCT u.id_utilisateurs)
-                     FROM utilisateurs u
-                     INNER JOIN dossiers d ON d.id_dossiers = (
-                         SELECT d2.id_dossiers FROM dossiers d2
-                         WHERE d2.id_utilisateurs = u.id_utilisateurs
-                         ORDER BY d2.id_dossiers DESC LIMIT 1
-                     )
-                     WHERE u.role = 'licencie' AND u.actif = 1
-                       AND d.categorie_dossiers IN ('U7', 'U9', 'U11')"
-                );
                 return [
-                    self::kpi('Licenciés U7 à U11', $effectifEcole, 'Catégorie issue du dossier le plus récent', 'users'),
-                    self::kpi('Équipes', $equipes, 'Équipes enregistrées dans la base', 'trophy'),
-                    self::kpi('Matchs à venir', $matchsAVenir, 'Matchs réellement planifiés', 'calendar'),
-                    self::kpi('Événements à venir', $evenementsAVenir, 'Événements réellement planifiés', 'star'),
+                    self::kpi('Groupes actifs', self::compter('SELECT COUNT(*) FROM groupes_foot WHERE actif = 1'), 'Groupes école de foot', 'users'),
+                    self::kpi('Animateurs affectés', self::compter('SELECT COUNT(*) FROM groupes_animateurs'), 'Affectations aux groupes', 'graduation'),
+                    self::kpi('Plateaux à venir', self::compter('SELECT COUNT(*) FROM plateaux_foot WHERE date_heure >= NOW()'), 'Rendez-vous planifiés', 'calendar'),
+                    self::kpi('Effectif école', self::compter(
+                        "SELECT COUNT(DISTINCT ej.joueur_id)
+                         FROM groupes_foot g
+                         INNER JOIN equipes_joueurs ej ON ej.equipe_id = g.equipe_id
+                         INNER JOIN utilisateurs u
+                            ON u.id_utilisateurs = ej.joueur_id
+                           AND u.role = 'licencie' AND u.actif = 1
+                         WHERE g.actif = 1"
+                    ), 'Joueurs des groupes actifs', 'users'),
                 ];
 
             case 'arbitre':
+                $designations = $utilisateurId === null ? [] : DepotDesignation::pourArbitre($utilisateurId);
+                $enAttente = count(array_filter(
+                    $designations,
+                    static fn (array $designation): bool => $designation['statut_designation'] === 'en_attente'
+                ));
+                $accepteesAVenir = count(array_filter(
+                    $designations,
+                    static fn (array $designation): bool =>
+                        $designation['statut_designation'] === 'acceptee'
+                        && strtotime($designation['date_heure']) >= time()
+                ));
+                $rapportsAfaire = $utilisateurId === null ? 0 : DepotRapportMatch::nombreAReporter($utilisateurId);
                 return [
-                    self::kpi('Matchs du club à venir', $matchsAVenir, 'La base ne contient pas encore de désignations personnelles', 'flag'),
+                    self::kpi('Désignations à confirmer', $enAttente, 'Réponds aux demandes du président', 'flag', $enAttente > 0 ? 'warn' : 'neutral'),
+                    self::kpi('Matchs acceptés à venir', $accepteesAVenir, 'Matchs qui te sont attribués', 'calendar'),
+                    self::kpi('Rapports à rédiger', $rapportsAfaire, 'Matchs arbitrés à documenter', 'file', $rapportsAfaire > 0 ? 'warn' : 'neutral'),
                     self::kpi('Événements à venir', $evenementsAVenir, 'Événements réellement planifiés', 'calendar'),
-                    self::kpi('Équipes', $equipes, 'Équipes enregistrées', 'users'),
-                    self::kpi('Licenciés actifs', $licencies, 'Comptes actifs du club', 'users'),
                 ];
 
-            case 'service_civique':
-                return [
-                    self::kpi('Échéances à venir', count($agenda), 'Matchs et événements du club', 'calendar'),
-                    self::kpi('Événements à venir', $evenementsAVenir, 'Événements réellement planifiés', 'star'),
-                    self::kpi('Licenciés actifs', $licencies, 'Comptes actifs du club', 'users'),
-                    self::kpi('Équipes', $equipes, 'Équipes enregistrées', 'trophy'),
-                ];
         }
 
         throw new \LogicException('Aucun indicateur défini pour ce rôle.');
     }
 
-    private static function indicateursLicencie(?int $utilisateurId, array $agenda, ?array $saison): array
+    private static function indicateursLicencie(?int $utilisateurId, array $agenda): array
     {
         if ($utilisateurId === null) {
             return [
-                self::kpi('Mes cotisations', '—', 'Connectez-vous pour consulter votre compte', 'euro'),
                 self::kpi('Mon certificat', '—', 'Connectez-vous pour consulter votre dossier', 'shield-check'),
                 self::kpi('Mes échéances', count($agenda), 'Éléments du calendrier', 'calendar'),
-                self::kpi('Saison active', $saison['libelle'] ?? 'Aucune', 'Saison en cours dans la base', 'calendar'),
             ];
         }
 
-        $cotisation = $saison === null ? null : DepotCotisation::pourLicencie($utilisateurId, (int) $saison['id']);
+        $saison = DepotCotisation::saisonCourante();
         $certificat = $saison === null ? null : self::valeur(
             'SELECT statut_certificats FROM certificats
              WHERE utilisateur_id = :utilisateur AND saison_id = :saison
@@ -219,13 +217,6 @@ final class DepotTableauBord
         );
 
         return [
-            self::kpi(
-                'Ma cotisation',
-                $cotisation === null ? 'Aucune saison' : self::libelleStatut($cotisation['statut']),
-                $cotisation === null ? 'Aucune saison active' : self::montant((float) $cotisation['montant']) . ' pour ' . $cotisation['saison'],
-                'euro',
-                $cotisation === null ? 'neutral' : self::tonStatut($cotisation['statut'])
-            ),
             self::kpi(
                 'Mon certificat',
                 self::libelleStatut((string) ($certificat ?: 'manquant')),
@@ -316,11 +307,23 @@ final class DepotTableauBord
             return [self::table('categories', 'Effectif par catégorie U7 à U11', ['Catégorie', 'Licenciés'], self::lignesCategories())];
         }
 
+        if ($role === 'arbitre') {
+            return [
+                self::table(
+                    'designations',
+                    'Mes prochaines désignations',
+                    ['Date', 'Match', 'Fonction', 'Réponse'],
+                    self::lignesDesignations($utilisateurId),
+                    false,
+                    'Réponse'
+                ),
+            ];
+        }
+
         $titre = match ($role) {
             'educateur' => 'Matchs et événements de mes équipes',
             'arbitre' => 'Matchs et événements du club',
             'resp_tournois' => 'Calendrier sportif du club',
-            'service_civique' => 'Activités du club enregistrées',
             default => 'Échéances du calendrier',
         };
         return [self::table('calendrier', $titre, ['Date', 'Échéance', 'Lieu', 'Type'], self::lignesAgenda($agenda))];
@@ -359,10 +362,6 @@ final class DepotTableauBord
         } elseif ($role === 'licencie' && $utilisateurId !== null) {
             $saison = DepotCotisation::saisonCourante();
             if ($saison !== null) {
-                $cotisation = DepotCotisation::pourLicencie($utilisateurId, (int) $saison['id']);
-                if ($cotisation !== null && $cotisation['statut'] !== 'payee') {
-                    $notifications[] = self::notification('warn', 'Cotisation à régler', 'Le statut est ' . self::libelleStatut($cotisation['statut']) . ' pour la saison ' . $cotisation['saison'] . '.');
-                }
                 $certificat = self::valeur(
                     'SELECT statut_certificats FROM certificats
                      WHERE utilisateur_id = :utilisateur AND saison_id = :saison
@@ -388,6 +387,15 @@ final class DepotTableauBord
             );
             if ($enAttente > 0) {
                 $notifications[] = self::notification('warn', $enAttente . ' commande' . ($enAttente > 1 ? 's' : '') . ' à valider', 'Des commandes portent un statut d’attente dans la base.');
+            }
+        } elseif ($role === 'arbitre' && $utilisateurId !== null) {
+            $designationsEnAttente = DepotDesignation::nombreEnAttente($utilisateurId);
+            $rapportsAfaire = DepotRapportMatch::nombreAReporter($utilisateurId);
+            if ($designationsEnAttente > 0) {
+                $notifications[] = self::notification('warn', $designationsEnAttente . ' désignation' . ($designationsEnAttente > 1 ? 's' : '') . ' à confirmer', 'Réponds aux demandes dans la rubrique Désignations.');
+            }
+            if ($rapportsAfaire > 0) {
+                $notifications[] = self::notification('warn', $rapportsAfaire . ' rapport' . ($rapportsAfaire > 1 ? 's' : '') . ' à rédiger', 'Les matchs arbitrés sont disponibles dans Rapports de match.');
             }
         }
 
@@ -421,6 +429,17 @@ final class DepotTableauBord
             ],
             'resp_evenementiel' => ['/evenements' => self::compter('SELECT COUNT(*) FROM evenements WHERE date_debut >= NOW()')],
             'resp_achats' => ['/commandes' => self::compter('SELECT COUNT(*) FROM achats_fournisseurs')],
+            'resp_tournois' => [
+                '/tournois' => self::compter("SELECT COUNT(*) FROM tournois WHERE statut IN ('preparation', 'ouvert')"),
+            ],
+            'resp_ecole_foot' => [
+                '/groupes' => self::compter('SELECT COUNT(*) FROM groupes_foot WHERE actif = 1'),
+                '/plateaux' => self::compter('SELECT COUNT(*) FROM plateaux_foot WHERE date_heure >= NOW()'),
+            ],
+            'arbitre' => $utilisateurId === null ? [] : [
+                '/designations' => DepotDesignation::nombreEnAttente($utilisateurId),
+                '/rapports-match' => DepotRapportMatch::nombreAReporter($utilisateurId),
+            ],
             default => [],
         };
     }
@@ -517,8 +536,8 @@ final class DepotTableauBord
             'cells' => [
                 DatesFrancaises::dateCourte(new DateTimeImmutable($ligne['date_heure'])),
                 (bool) $ligne['domicile']
-                    ? 'M2L ' . $ligne['nom_equipes'] . ' – ' . $ligne['adversaire']
-                    : $ligne['adversaire'] . ' – M2L ' . $ligne['nom_equipes'],
+                    ? 'ASNL ' . $ligne['nom_equipes'] . ' – ' . $ligne['adversaire']
+                    : $ligne['adversaire'] . ' – ASNL ' . $ligne['nom_equipes'],
                 $ligne['nom_equipes'],
             ],
             'status' => [
@@ -570,6 +589,35 @@ final class DepotTableauBord
         ));
     }
 
+    private static function lignesDesignations(?int $arbitreId): array
+    {
+        if ($arbitreId === null) {
+            return [];
+        }
+
+        $lignes = [];
+        foreach (array_slice(DepotDesignation::pourArbitre($arbitreId), 0, 12) as $designation) {
+            $domicile = (bool) $designation['domicile'];
+            $statut = $designation['statut_designation'];
+            $lignes[] = [
+                'cells' => [
+                    DatesFrancaises::dateCourte(new DateTimeImmutable($designation['date_heure'])),
+                    $domicile
+                        ? 'ASNL ' . $designation['nom_equipes'] . ' – ' . $designation['adversaire']
+                        : $designation['adversaire'] . ' – ASNL ' . $designation['nom_equipes'],
+                    $designation['role_arbitre'],
+                    self::libelleStatut($statut),
+                ],
+                'status' => [
+                    'tone' => self::tonStatut($statut),
+                    'label' => self::libelleStatut($statut),
+                ],
+            ];
+        }
+
+        return $lignes;
+    }
+
     private static function lignesCategories(): array
     {
         return array_map(static fn (array $ligne): array => [
@@ -591,10 +639,11 @@ final class DepotTableauBord
     private static function messageAccueil(string $role): string
     {
         return match ($role) {
-            'arbitre' => 'Les matchs et événements viennent de la base. Les désignations personnelles ne sont pas encore enregistrées.',
-            'resp_tournois' => 'Les matchs et événements saisis sont affichés. Les inscriptions de tournoi ne disposent pas encore de table en base.',
-            'service_civique' => 'Les événements et matchs du club sont affichés. Le suivi des missions et des heures n’est pas encore enregistré en base.',
-            'resp_ecole_foot' => 'Les effectifs par catégorie sont calculés depuis les licenciés actifs et leurs dossiers.',
+            'arbitre' => 'Gère tes désignations, déclare tes disponibilités et complète les rapports des matchs arbitrés.',
+            'resp_evenementiel' => 'Planifie les événements et coordonne leurs bénévoles, partenaires et budgets.',
+            'resp_achats' => 'Suis les fournisseurs, les demandes, les commandes et les niveaux de stock.',
+            'resp_tournois' => 'Organise les tournois, les inscriptions d’équipes, les terrains et les créneaux.',
+            'resp_ecole_foot' => 'Gère les groupes, les animateurs, les plateaux et les présences de l’école de foot.',
             default => 'Les indicateurs et les listes affichés proviennent des données enregistrées dans la base du club.',
         };
     }

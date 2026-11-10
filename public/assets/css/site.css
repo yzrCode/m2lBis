@@ -1,4 +1,4 @@
-/* ===================== M2L · Site public, connexion et erreurs ===================== */
+/* ===================== ASNL · Site public, connexion et erreurs ===================== */
 .wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 body.site,body.plain{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
 :where(.site,.plain) *,:where(.site,.plain) *::before,:where(.site,.plain) *::after{box-sizing:border-box}
@@ -47,7 +47,7 @@ abbr{text-decoration:none}
 .site-header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
 .site-header__in{display:flex;align-items:center;gap:24px;min-height:72px}
 .site-brand{flex:none;white-space:nowrap;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.site-brand__crest{width:38px;height:44px;flex:none}
+.site-brand__logo{display:block;flex:none;width:48px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.2))}
 .site-brand span{display:flex;flex-direction:column;line-height:1}
 .site-brand strong{font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:1.75rem;letter-spacing:.01em;color:var(--accent-text)}
 .site-brand small{margin-top:3px;font-size:.75rem;color:var(--ink-mute)}
@@ -61,7 +61,7 @@ abbr{text-decoration:none}
 .site-burger{display:none}
 
 /* ---------- Hero ---------- */
-.hero-site{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:76px 0 128px;background:radial-gradient(720px 380px at 92% -10%,rgba(255,255,255,.13),transparent 60%),linear-gradient(135deg,#5E1010 0%,#A31A1A 52%,#C42121 100%)}
+.hero-site{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:96px 0 140px;background-image:linear-gradient(90deg,rgba(8,10,14,.91) 0%,rgba(25,11,17,.74) 45%,rgba(24,7,12,.54) 100%),url('/images/stade-marcel-picot-vue-aerienne-illus.jpg');background-size:cover;background-position:center 48%}
 .hero-site__pitch{position:absolute;z-index:-1;left:-6%;bottom:-90px;width:72%;max-width:860px;height:auto;fill:none;stroke:rgba(255,255,255,.12);stroke-width:2.5}
 .hero-site__grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:56px;align-items:center}
 .hero-chip{display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.2);font-size:.875rem;font-weight:600}
@@ -69,6 +69,7 @@ abbr{text-decoration:none}
 .hero-site h1{margin:18px 0 20px;font-family:var(--font-display);font-stretch:66%;font-weight:800;font-size:clamp(3.2rem,7.2vw,5.75rem);line-height:.92;letter-spacing:-.012em;text-wrap:balance}
 .hero-site__lead{max-width:52ch;font-size:1.125rem;color:rgba(255,255,255,.92)}
 .hero-site__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero-site .hero-chip{background:rgba(16,18,24,.46);border-color:rgba(255,255,255,.3);letter-spacing:.04em}
 
 .matchcard{padding:26px;border-radius:26px;background:rgba(24,6,6,.34);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
 .matchcard__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
@@ -76,7 +77,8 @@ abbr{text-decoration:none}
 .matchcard__fixture{display:flex;align-items:center;justify-content:center;gap:16px;margin:26px 0 18px}
 .mc-team{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:150px}
 .mc-team p{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:1.5rem;line-height:1}
-.mc-crest{width:64px;height:74px;flex:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.mc-crest{display:grid;place-items:center;width:70px;height:74px;flex:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.mc-crest--home{object-fit:contain}
 .mc-crest--away{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:1.4rem;filter:none}
 .mc-vs{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.28);font-size:.75rem;font-weight:800}
 .matchcard__when{text-align:center;font-weight:600;font-size:1.0625rem}
@@ -85,6 +87,10 @@ abbr{text-decoration:none}
 .cd{min-width:66px;padding:10px 8px 8px;border-radius:14px;text-align:center;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.16)}
 .cd strong{display:block;font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
 .cd span{font-size:.75rem;color:rgba(255,255,255,.85)}
+.matchcard--empty{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:520px}
+.matchcard--empty h2{font-family:var(--font-display);font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.04}
+.matchcard--empty p{color:rgba(255,255,255,.86)}
+.matchcard--empty .btn{margin-top:4px}
 
 .stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-58px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-card)}
 .stats li{padding:24px 28px;border-left:1px solid var(--line-soft)}
@@ -95,6 +101,7 @@ abbr{text-decoration:none}
 /* ---------- Sections ---------- */
 .section{position:relative;padding:92px 0}
 .section--alt{background:var(--surface-2)}
+.section--news{background-image:linear-gradient(90deg,var(--surface-2) 0%,color-mix(in srgb,var(--surface-2) 82%,transparent) 58%,color-mix(in srgb,var(--surface-2) 22%,transparent) 100%),url('/images/supporters-612x612.jpg');background-size:auto,cover;background-position:center,right 38%;background-repeat:no-repeat}
 .section__head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px 32px;margin-bottom:34px}
 .section__head h2{font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:clamp(2.4rem,5vw,3.5rem);line-height:.98;letter-spacing:-.008em}
 .section__head p{margin-top:8px;max-width:56ch;color:var(--ink-soft)}
@@ -173,7 +180,7 @@ abbr{text-decoration:none}
 .event p:last-child{color:var(--ink-soft)}
 
 /* Inscriptions */
-.section--red{isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(135deg,#4A0E12 0%,#7F1D1D 55%,#991B1B 100%)}
+.section--red{isolation:isolate;overflow:hidden;color:#fff;background-image:linear-gradient(90deg,rgba(48,8,16,.96) 0%,rgba(87,14,28,.91) 54%,rgba(44,8,15,.74) 100%),url('/images/effectif.png');background-size:cover;background-position:center,65% 42%}
 .section--red__pitch{position:absolute;z-index:-1;right:-6%;top:-60px;width:60%;max-width:760px;height:auto;fill:none;stroke:rgba(255,255,255,.09);stroke-width:2.5}
 .reg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:56px;align-items:start}
 .reg h2{font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:clamp(2.6rem,5vw,3.75rem);line-height:.95}
@@ -195,7 +202,7 @@ abbr{text-decoration:none}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 
 /* Pied de page */
-.site-footer{background:#111318;color:rgba(255,255,255,.82);padding-top:64px}
+.site-footer{background:#101116;color:rgba(255,255,255,.82);padding-top:64px}
 .site-footer__grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:48px}
 .site-footer h2{margin-bottom:12px;font-size:.9375rem;font-weight:700;color:#fff}
 .site-footer address{font-style:normal;line-height:1.8}
@@ -204,13 +211,17 @@ abbr{text-decoration:none}
 .site-footer a:hover{color:#fff}
 .site-footer__about{margin-top:16px;max-width:36ch}
 .site-footer__legal{padding-top:22px;padding-bottom:28px;border-top:1px solid rgba(255,255,255,.12);font-size:.875rem;color:rgba(255,255,255,.6)}
+.art--supporters{background-image:linear-gradient(0deg,rgba(16,10,16,.48),rgba(16,10,16,.04)),url('/images/supporters-612x612.jpg');background-size:cover;background-position:center 46%}
+.empty-state,.registration-empty{padding:18px 22px;border:1px dashed var(--line-strong);border-radius:16px;color:var(--ink-soft);background:var(--surface)}
+.empty-state{grid-column:1/-1}
+.registration-empty{margin-top:14px;color:rgba(255,255,255,.86);background:rgba(0,0,0,.14);border-color:rgba(255,255,255,.2)}
 
 /* ---------- Connexion ---------- */
 .login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
 .login__art{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:40px;color:#fff;background:radial-gradient(600px 320px at 100% 0,rgba(255,255,255,.13),transparent 60%),linear-gradient(150deg,#5E1010,#A31A1A 55%,#C42121)}
 .login__pitch{position:absolute;z-index:-1;left:-12%;bottom:-40px;width:110%;height:auto;fill:none;stroke:rgba(255,255,255,.13);stroke-width:2.5}
 .login__brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:2.4rem;line-height:1}
-.login__crest{width:48px;height:56px}
+.login__crest{width:50px;height:58px;object-fit:contain}
 .login__claim{max-width:14ch;font-family:var(--font-display);font-stretch:66%;font-weight:800;font-size:clamp(3rem,6vw,4.75rem);line-height:.92}
 .login__panel{display:grid;place-items:center;padding:40px 24px}
 .login__box{width:100%;max-width:420px}
@@ -225,7 +236,7 @@ abbr{text-decoration:none}
 /* ---------- Erreurs ---------- */
 .error-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px;text-align:center}
 .error-page__brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;color:var(--accent-text);text-decoration:none;font-family:var(--font-display);font-stretch:70%;font-weight:800;font-size:2rem}
-.crest-sm{width:34px;height:40px}
+.crest-sm{width:42px;height:48px;object-fit:contain}
 .error-page__code{font-family:var(--font-display);font-stretch:66%;font-weight:800;font-size:clamp(6rem,20vw,11rem);line-height:.85;color:var(--accent-text)}
 .error-page h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:2.4rem;line-height:1}
 .error-page p{max-width:44ch;color:var(--ink-soft)}

@@ -15,6 +15,34 @@ use PDOException;
 
 final class ControleurDossier
 {
+    public static function monDossier(): void
+    {
+        $membre = Authentification::exigerConnexion();
+        if (($membre['role'] ?? '') !== 'licencie') {
+            self::afficherAccesRefuse($membre);
+            return;
+        }
+
+        try {
+            $dossier = DepotDossier::pourUtilisateur((int) $membre['id']);
+        } catch (PDOException $erreur) {
+            error_log('Consultation du dossier personnel : ' . $erreur->getMessage());
+            Vue::afficher('errors/error', [
+                'status' => 500,
+                'title' => 'Erreur',
+                'text' => 'Votre dossier ne peut pas être affiché pour le moment.',
+                'member' => $membre,
+            ], 'plain', 500);
+            return;
+        }
+
+        Vue::afficher('dossiers/mon-dossier', PreparationEspaceMembre::preparer(
+            $membre,
+            '/dossier',
+            'Mon dossier'
+        ) + ['dossier' => $dossier], 'app');
+    }
+
     //Affiche le formulaire qui permet à la secrétaire de saisir un dossier manuellement.
     public static function afficherNouveau(): void
     {

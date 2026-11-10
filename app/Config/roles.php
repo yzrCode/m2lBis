@@ -11,25 +11,27 @@ return [
 
     'licencie' => [
         'label' => 'Licencié / Parent',
-        'primaryAction' => ['label' => 'Déposer un document', 'icon' => 'upload', 'href' => '/dossier'],
+        'primaryAction' => ['label' => 'Mon dossier', 'icon' => 'folder', 'href' => '/dossier'],
         'menu' => [
             $dash,
             ['section' => 'Mon espace', 'label' => 'Mes convocations', 'icon' => 'send', 'href' => '/convocations'],
             ['label' => 'Calendrier', 'icon' => 'calendar', 'href' => '/calendrier'],
             ['label' => 'Mon dossier', 'icon' => 'folder', 'href' => '/dossier'],
-            ['label' => 'Cotisations', 'icon' => 'euro', 'href' => '/cotisations'],
+            ['label' => 'Mes performances', 'icon' => 'chart', 'href' => '/statistiques'],
         ],
     ],
 
     'educateur' => [
         'label' => 'Éducateur',
-        'primaryAction' => ['label' => 'Créer une convocation', 'icon' => 'plus', 'href' => '/convocations/nouvelle'],
+        'primaryAction' => ['label' => 'Gérer les convocations', 'icon' => 'plus', 'href' => '/convocations'],
         'menu' => [
             $dash,
             ['section' => 'Mon équipe', 'label' => 'Mes équipes', 'icon' => 'users', 'href' => '/equipes'],
             ['label' => 'Convocations', 'icon' => 'send', 'href' => '/convocations'],
             ['label' => 'Présences', 'icon' => 'clipboard', 'href' => '/presences'],
+            ['label' => 'Statistiques joueurs', 'icon' => 'chart', 'href' => '/statistiques'],
             ['label' => 'Calendrier', 'icon' => 'calendar', 'href' => '/calendrier'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 
@@ -40,22 +42,29 @@ return [
             $dash,
             ['section' => 'Secrétariat', 'label' => 'Licenciés', 'icon' => 'users', 'href' => '/licencies'],
             ['label' => 'Dossiers', 'icon' => 'folder', 'href' => '/dossiers'],
+            ['label' => 'Demandes d’inscription', 'icon' => 'send', 'href' => '/demandes-inscription'],
+            ['label' => 'Tarifs des inscriptions', 'icon' => 'euro', 'href' => '/tarifs-inscriptions'],
             ['label' => 'Calendrier', 'icon' => 'calendar', 'href' => '/calendrier'],
             ['label' => 'Certificats', 'icon' => 'shield-check', 'href' => '/certificats'],
             ['label' => 'Cotisations', 'icon' => 'euro', 'href' => '/cotisations'],
             ['label' => 'Importer des licenciés', 'icon' => 'upload', 'href' => '/tableau-de-bord#panel-import'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 
     'president' => [
         'label' => 'Président',
-        'primaryAction' => ['label' => 'Exporter le rapport', 'icon' => 'download', 'href' => '/rapports/saison'],
+        'primaryAction' => ['label' => 'Consulter le rapport', 'icon' => 'chart', 'href' => '/rapports'],
         'menu' => [
             $dash,
             ['section' => 'Pilotage', 'label' => 'Licenciés', 'icon' => 'users', 'href' => '/licencies'],
             ['label' => 'Calendrier', 'icon' => 'calendar', 'href' => '/calendrier'],
             ['label' => 'Équipes', 'icon' => 'trophy', 'href' => '/equipes'],
+            ['label' => 'Désignations arbitrales', 'icon' => 'flag', 'href' => '/designations/gerer'],
             ['label' => 'Finances', 'icon' => 'euro', 'href' => '/finances'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
+            ['label' => 'Rapports', 'icon' => 'download', 'href' => '/rapports'],
+            ['label' => 'Identité du club', 'icon' => 'shield', 'href' => '/configuration-club'],
             ['section' => 'Administration', 'label' => 'Utilisateurs et rôles', 'icon' => 'shield', 'href' => '/utilisateurs'],
         ],
     ],
@@ -75,22 +84,9 @@ return [
         ],
     ],
 
-    'service_civique' => [
-        'label' => 'Service civique',
-        'primaryAction' => ['label' => 'Déclarer des heures', 'icon' => 'plus', 'href' => '/heures/nouvelle'],
-        'menu' => [
-            $dash,
-            ['section' => 'Ma mission', 'label' => 'Mes missions', 'icon' => 'clipboard', 'href' => '/missions'],
-            ['label' => 'Mes heures', 'icon' => 'clock', 'href' => '/heures'],
-            ['label' => 'Calendrier', 'icon' => 'calendar', 'href' => '/calendrier'],
-            ['label' => 'Formations', 'icon' => 'graduation', 'href' => '/formations'],
-            ['label' => 'Mon dossier', 'icon' => 'folder', 'href' => '/dossier-mission'],
-        ],
-    ],
-
     'arbitre' => [
         'label' => 'Arbitre',
-        'primaryAction' => ['label' => 'Saisir un rapport de match', 'icon' => 'plus', 'href' => '/rapports-match/nouveau'],
+        'primaryAction' => ['label' => 'Rédiger un rapport', 'icon' => 'plus', 'href' => '/rapports-match'],
         'menu' => [
             $dash,
             ['section' => 'Arbitrage', 'label' => 'Désignations', 'icon' => 'flag', 'href' => '/designations'],
@@ -98,6 +94,7 @@ return [
             ['label' => 'Calendrier du club', 'icon' => 'calendar', 'href' => '/calendrier'],
             ['label' => 'Rapports de match', 'icon' => 'file', 'href' => '/rapports-match'],
             ['label' => 'Licence et formation', 'icon' => 'shield-check', 'href' => '/licence-arbitre'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 
@@ -107,10 +104,12 @@ return [
         'menu' => [
             $dash,
             ['section' => 'Événements', 'label' => 'Événements', 'icon' => 'star', 'href' => '/evenements'],
+            ['label' => 'Actualités publiques', 'icon' => 'file', 'href' => '/actualites'],
             ['label' => 'Calendrier', 'icon' => 'calendar', 'href' => '/calendrier'],
             ['label' => 'Bénévoles', 'icon' => 'users', 'href' => '/benevoles'],
             ['label' => 'Partenaires', 'icon' => 'trophy', 'href' => '/partenaires'],
             ['label' => 'Budget événements', 'icon' => 'euro', 'href' => '/budget-evenements'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 
@@ -124,6 +123,7 @@ return [
             ['label' => 'Fournisseurs', 'icon' => 'users', 'href' => '/fournisseurs'],
             ['label' => 'Stocks', 'icon' => 'package', 'href' => '/stocks'],
             ['label' => 'Demandes internes', 'icon' => 'send', 'href' => '/demandes'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 
@@ -137,6 +137,7 @@ return [
             ['label' => 'Équipes inscrites', 'icon' => 'users', 'href' => '/equipes-inscrites'],
             ['label' => 'Terrains', 'icon' => 'pin', 'href' => '/terrains'],
             ['label' => 'Planning', 'icon' => 'calendar', 'href' => '/planning-tournoi'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 
@@ -150,6 +151,7 @@ return [
             ['label' => 'Plateaux', 'icon' => 'trophy', 'href' => '/plateaux'],
             ['label' => 'Animateurs', 'icon' => 'graduation', 'href' => '/animateurs'],
             ['label' => 'Présences', 'icon' => 'clipboard', 'href' => '/presences-ecole'],
+            ['label' => 'Notes de frais', 'icon' => 'file', 'href' => '/notes-de-frais'],
         ],
     ],
 ];

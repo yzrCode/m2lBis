@@ -25,6 +25,10 @@ final class Authentification
             $suite = urlencode($_SERVER['REQUEST_URI'] ?? '/tableau-de-bord');
             rediriger('/connexion?next=' . $suite);
         }
+        if (!RegistreRoles::existe((string) ($membre['role'] ?? ''))) {
+            self::deconnecter();
+            rediriger('/connexion');
+        }
         $chemin = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
         if (!empty($membre['doit_changer_mot_de_passe']) && $chemin !== '/mot-de-passe-provisoire') {
             rediriger('/mot-de-passe-provisoire');

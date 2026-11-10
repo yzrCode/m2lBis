@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Annuaire des licenciés · M2L Football Club</title>
+  <title>Annuaire des licenciés · ASNL</title>
   <link rel="stylesheet" href="<?= echapperHtml(urlRessource('css/base.css')) ?>">
   <link rel="stylesheet" href="<?= echapperHtml(urlRessource('css/dashboard.css')) ?>">
 </head>

@@ -103,7 +103,7 @@ final class DepotCalendrier
         $requete->execute($parametres);
 
         return array_map(static function (array $ligne): array {
-            $nomEquipe = 'M2L ' . $ligne['nom_equipes'];
+            $nomEquipe = 'ASNL ' . $ligne['nom_equipes'];
             $titre = (bool) $ligne['domicile']
                 ? $nomEquipe . ' – ' . $ligne['adversaire']
                 : $ligne['adversaire'] . ' – ' . $nomEquipe;
