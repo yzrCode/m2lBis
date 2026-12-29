@@ -45,6 +45,13 @@ final class ControleurNoteFrais
             'date_depense' => self::valeurPostee('date_depense'),
             'montant' => self::valeurPostee('montant'),
         ];
+        if (!self::dateValide($saisie['date_depense'])) {
+            self::erreurSaisie('La date de la dépense est invalide.', $saisie);
+        }
+
+        if ($saisie['date_depense'] > date('Y-m-d')) {
+            self::erreurSaisie('La date de la dépense ne peut pas être dans le futur.', $saisie);
+        }
         if (
             $saisie['libelle'] === ''
             || mb_strlen($saisie['libelle']) > 160
@@ -52,7 +59,6 @@ final class ControleurNoteFrais
             || mb_strlen($saisie['description']) > 2000
             || !preg_match('/^\d{1,8}(?:[.,]\d{1,2})?$/', $saisie['montant'])
             || (float) str_replace(',', '.', $saisie['montant']) <= 0
-            || !self::dateValide($saisie['date_depense'])
         ) {
             self::erreurSaisie('Vérifie le libellé, la description, la date et le montant.', $saisie);
         }
@@ -112,6 +118,47 @@ final class ControleurNoteFrais
         rediriger('/notes-de-frais');
     }
 
+    //Permet à l'auteur de corriger le montant tant que sa note est en attente.
+    public static function modifierMontant(string $identifiant): void
+    {
+        $membre = Authentification::exigerConnexion();
+        if (!self::aAcces($membre)) {
+            return;
+        }
+        if (!ProtectionCsrf::verifierRequete()) {
+            self::erreurAction('Session expirée. Réessaie.');
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $montantSaisi = self::valeurPostee('montant');
+        if (
+            $id === false
+            || !preg_match('/^\d{1,8}(?:[.,]\d{1,2})?$/', $montantSaisi)
+            || (float) str_replace(',', '.', $montantSaisi) <= 0
+        ) {
+            self::erreurAction('Le montant doit être un nombre strictement positif.');
+        }
+
+        try {
+            $modificationReussie = DepotNoteFrais::modifierMontant(
+                (int) $id,
+                (int) $membre['id'],
+                (float) str_replace(',', '.', $montantSaisi)
+            );
+        } catch (PDOException $erreur) {
+            error_log('Modification du montant d’une note de frais : ' . $erreur->getMessage());
+            self::erreurAction('Le montant de la note n’a pas pu être modifié.');
+        }
+
+        SessionUtilisateur::messageFlash(
+            $modificationReussie ? 'success' : 'error',
+            $modificationReussie
+                ? 'Le montant de la note de frais a été mis à jour.'
+                : 'Cette note est introuvable, ne vous appartient pas ou a déjà été traitée.'
+        );
+        rediriger('/notes-de-frais');
+    }
+
     //Charge la liste et, si demandé, le formulaire.
     private static function afficher(bool $formulaireVisible): void
     {
@@ -120,8 +167,15 @@ final class ControleurNoteFrais
             return;
         }
         $tresorier = ($membre['role'] ?? '') === 'tresorier';
+        $statutFiltre = '';
+        if ($tresorier && !$formulaireVisible) {
+            $valeurStatut = $_GET['statut'] ?? '';
+            if (is_string($valeurStatut) && in_array($valeurStatut, ['en_attente', 'validee', 'refusee'], true)) {
+                $statutFiltre = $valeurStatut;
+            }
+        }
         try {
-            $notes = DepotNoteFrais::lister((int) $membre['id'], $tresorier);
+            $notes = DepotNoteFrais::lister((int) $membre['id'], $tresorier, $statutFiltre !== '' ? $statutFiltre : null);
         } catch (PDOException $erreur) {
             error_log('Affichage des notes de frais : ' . $erreur->getMessage());
             Vue::afficher('errors/error', [
@@ -140,6 +194,7 @@ final class ControleurNoteFrais
         ) + [
             'notes' => $notes,
             'tresorier' => $tresorier,
+            'statutFiltre' => $statutFiltre,
             'formulaireVisible' => $formulaireVisible,
             'ancienneSaisie' => $formulaireVisible ? SessionUtilisateur::recupererAncienneSaisie() : [],
         ];

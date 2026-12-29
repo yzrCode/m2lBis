@@ -10,12 +10,12 @@ use PDO;
 final class DepotNoteFrais
 {
     //Retourne les notes du membre ou toutes les notes pour le trésorier.
-    public static function lister(int $utilisateurId, bool $tresorier): array
+    public static function lister(int $utilisateurId, bool $tresorier, ?string $statut = null): array
     {
         $connexion = (new BaseDeDonnees())->obtenirConnexion();
         $sql = 'SELECT n.id_notes_frais, n.libelle_notes_frais,
                        n.description_notes_frais, n.date_depense,
-                       n.montant_notes_frais, n.statut_notes_frais,
+                       n.montant_notes_frais, n.statut_notes_frais, n.utilisateur_id,
                        n.soumise_le, n.examinee_le,
                        CONCAT(a.prenom, \' \', a.nom_utilisateurs) AS auteur,
                        CONCAT(r.prenom, \' \', r.nom_utilisateurs) AS examinateur
@@ -24,9 +24,17 @@ final class DepotNoteFrais
                 LEFT JOIN utilisateurs r ON r.id_utilisateurs = n.examinee_par';
         $parametres = [];
 
+        $conditions = [];
         if (!$tresorier) {
-            $sql .= ' WHERE n.utilisateur_id = :utilisateur_id';
+            $conditions[] = 'n.utilisateur_id = :utilisateur_id';
             $parametres['utilisateur_id'] = $utilisateurId;
+        }
+        if ($tresorier && $statut !== null) {
+            $conditions[] = 'n.statut_notes_frais = :statut';
+            $parametres['statut'] = $statut;
+        }
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
         $sql .= ' ORDER BY (n.statut_notes_frais = \'en_attente\') DESC,
                            n.soumise_le DESC, n.id_notes_frais DESC';
@@ -55,6 +63,45 @@ final class DepotNoteFrais
             'date_depense' => $note['date_depense'],
             'montant' => $note['montant'],
         ]);
+    }
+
+    //Limite la correction au montant d'une note en attente appartenant à son auteur.
+    public static function modifierMontant(int $id, int $utilisateurId, float $montant): bool
+    {
+        $connexion = (new BaseDeDonnees())->obtenirConnexion();
+        $requete = $connexion->prepare(
+            'UPDATE notes_frais
+             SET montant_notes_frais = :montant
+             WHERE id_notes_frais = :id
+               AND utilisateur_id = :utilisateur_id
+               AND statut_notes_frais = :en_attente'
+        );
+        $requete->execute([
+            'montant' => $montant,
+            'id' => $id,
+            'utilisateur_id' => $utilisateurId,
+            'en_attente' => 'en_attente',
+        ]);
+
+        if ($requete->rowCount() === 1) {
+            return true;
+        }
+
+        $verifier = $connexion->prepare(
+            'SELECT 1 FROM notes_frais
+             WHERE id_notes_frais = :id
+               AND utilisateur_id = :utilisateur_id
+               AND statut_notes_frais = :en_attente
+               AND montant_notes_frais = :montant'
+        );
+        $verifier->execute([
+            'id' => $id,
+            'utilisateur_id' => $utilisateurId,
+            'en_attente' => 'en_attente',
+            'montant' => $montant,
+        ]);
+
+        return $verifier->fetchColumn() !== false;
     }
 
     //Change le statut uniquement si la note est encore en attente.

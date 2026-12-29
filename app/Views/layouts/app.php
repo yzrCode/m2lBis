@@ -29,7 +29,7 @@
   <!-- ============ Navigation globale (rendue côté serveur selon le rôle) ============ -->
   <aside class="sidebar" id="sidebar" aria-label="Menu principal">
     <div class="brand">
-      <img class="brand__logo" src="/images/ecusson.png" alt="">
+      <svg class="brand__logo" viewBox="0 0 40 46" aria-hidden="true"><use href="#crest-m2l"/></svg>
       <div>
         <div class="brand__name">ASNL</div>
         <div class="brand__sub">AS Nancy Lorraine</div>

@@ -86,6 +86,7 @@ $router->ajouterRouteGet('/budget', [ControleurBudget::class, 'index']);
 $router->ajouterRouteGet('/notes-de-frais/nouvelle', [ControleurNoteFrais::class, 'nouvelle']);
 $router->ajouterRoutePost('/notes-de-frais/nouvelle', [ControleurNoteFrais::class, 'creer']);
 $router->ajouterRoutePost('/notes-de-frais/{id}/statut', [ControleurNoteFrais::class, 'changerStatut']);
+$router->ajouterRoutePost('/notes-de-frais/{id}/montant', [ControleurNoteFrais::class, 'modifierMontant']);
 $router->ajouterRouteGet('/notes-de-frais', [ControleurNoteFrais::class, 'index']);
 $router->ajouterRouteGet('/rapports/export.csv', [ControleurRapport::class, 'exporterCsv']);
 $router->ajouterRouteGet('/rapports', [ControleurRapport::class, 'index']);

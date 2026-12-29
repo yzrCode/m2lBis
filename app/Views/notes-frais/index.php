@@ -52,7 +52,7 @@
         <div class="claim-form__grid">
           <label class="field-block">
             <span>Date de la dépense</span>
-            <input type="date" name="date_depense" value="<?= echapperHtml($ancienneSaisie['date_depense'] ?? date('Y-m-d')) ?>" required>
+            <input type="date" name="date_depense" max="<?= date('Y-m-d') ?>" value="<?= echapperHtml($ancienneSaisie['date_depense'] ?? date('Y-m-d')) ?>" required>
           </label>
           <label class="field-block">
             <span>Montant (€)</span>
@@ -87,12 +87,34 @@
     </div>
     <span class="claims-count"><?= count($notes) ?> note<?= count($notes) > 1 ? 's' : '' ?></span>
   </div>
+  <?php if ($tresorier && !$formulaireVisible): ?>
+    <form class="card__body" method="get" action="/notes-de-frais">
+      <label class="field-block">
+        <span>Filtrer par statut</span>
+        <select name="statut">
+          <option value=""<?= $statutFiltre === '' ? ' selected' : '' ?>>Tous les statuts</option>
+          <option value="en_attente"<?= $statutFiltre === 'en_attente' ? ' selected' : '' ?>>En attente</option>
+          <option value="validee"<?= $statutFiltre === 'validee' ? ' selected' : '' ?>>Validées</option>
+          <option value="refusee"<?= $statutFiltre === 'refusee' ? ' selected' : '' ?>>Refusées</option>
+        </select>
+      </label>
+      <button class="btn btn--ghost btn--sm" type="submit">Filtrer</button>
+    </form>
+  <?php endif; ?>
   <div class="card__body">
     <?php if ($notes === []): ?>
       <div class="claims-empty">
         <span class="claims-empty__icon" aria-hidden="true">€</span>
-        <p class="claims-empty__title"><?= $tresorier ? 'Aucune demande à examiner' : 'Aucune note de frais déposée' ?></p>
-        <p><?= $tresorier ? 'Les demandes des membres apparaîtront ici.' : 'Dépose ta première demande pour la transmettre au trésorier.' ?></p>
+        <p class="claims-empty__title">
+          <?= $statutFiltre !== ''
+            ? 'Aucune note ne correspond à ce statut.'
+            : ($tresorier ? 'Aucune demande à examiner' : 'Aucune note de frais déposée') ?>
+        </p>
+        <p>
+          <?= $statutFiltre !== ''
+            ? 'Essaie un autre statut ou affiche toutes les notes.'
+            : ($tresorier ? 'Les demandes des membres apparaîtront ici.' : 'Dépose ta première demande pour la transmettre au trésorier.') ?>
+        </p>
         <?php if (!$tresorier && !$formulaireVisible): ?>
           <a class="btn btn--primary" href="/notes-de-frais/nouvelle">Déposer une note</a>
         <?php endif; ?>
@@ -128,7 +150,25 @@
                   <span><?= nl2br(echapperHtml($note['description_notes_frais'])) ?></span>
                 </td>
                 <td data-label="Date"><?= echapperHtml(date('d/m/Y', strtotime($note['date_depense']))) ?></td>
-                <td data-label="Montant" class="claim-amount"><?= echapperHtml(number_format((float) $note['montant_notes_frais'], 2, ',', ' ')) ?> €</td>
+                <td data-label="Montant" class="claim-amount">
+                  <?php if ((int) $note['utilisateur_id'] === (int) $user['id'] && $note['statut_notes_frais'] === 'en_attente'): ?>
+                    <form method="post" action="/notes-de-frais/<?= (int) $note['id_notes_frais'] ?>/montant">
+                      <?= champCsrf() ?>
+                      <input
+                        type="number"
+                        name="montant"
+                        min="0.01"
+                        max="99999999.99"
+                        step="0.01"
+                        value="<?= echapperHtml(number_format((float) $note['montant_notes_frais'], 2, '.', '')) ?>"
+                        required
+                      >
+                      <button class="btn btn--ghost btn--sm" type="submit">Corriger</button>
+                    </form>
+                  <?php else: ?>
+                    <?= echapperHtml(number_format((float) $note['montant_notes_frais'], 2, ',', ' ')) ?> €
+                  <?php endif; ?>
+                </td>
                 <td data-label="Statut"><span class="badge badge--<?= echapperHtml($tonStatut) ?>"><?= echapperHtml($libelleStatut) ?></span></td>
                 <td data-label="Examinée le">
                   <?= $note['examinee_le'] ? echapperHtml(date('d/m/Y', strtotime($note['examinee_le']))) : '—' ?>
